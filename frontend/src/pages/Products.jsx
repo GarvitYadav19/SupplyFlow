@@ -13,6 +13,8 @@ import {
 import toast from 'react-hot-toast';
 import { productsApi } from '../services/api';
 import ReusableModal from '../components/ReusableModal';
+import { IconField, iconInputClass, iconSelectClass } from '../components/IconField';
+import { formatINR } from '../utils/format';
 
 const categories = ["All", "Quantum Compute", "Spatial Compute", "Cyber-Neural", "Energy Matrix"];
 
@@ -130,12 +132,11 @@ export default function Products() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* 1. HEADER CONTROL BOX */}
+    <div className="space-y-5">
       <div className="flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold font-heading bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">Warehouse Inventory</h2>
-          <p className="text-xs text-secondaryText">Manage catalog, track prices, and monitor stock warnings</p>
+          <h2 className="text-xl sm:text-2xl font-bold font-heading page-heading">Warehouse Inventory</h2>
+          <p className="text-xs text-muted mt-1">Manage catalog, prices, and stock levels</p>
         </div>
         <button 
           onClick={handleOpenCreate}
@@ -147,33 +148,28 @@ export default function Products() {
       </div>
 
       {/* 2. SEARCH & FILTER DOCK */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {/* Search */}
-        <div className="relative md:col-span-2">
-          <Search className="absolute left-4 top-3.5 w-5 h-5 text-gray-400" />
-          <input 
-            type="text" 
-            placeholder="Search by product name, category, or SKU identifier..." 
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <IconField icon={Search} className="md:col-span-2">
+          <input
+            type="text"
+            placeholder="Search name or SKU..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full glass-input pl-12 text-sm"
+            className={iconInputClass()}
           />
-        </div>
-        
-        {/* Category Selector */}
-        <div className="relative">
-          <SlidersHorizontal className="absolute left-4 top-3.5 w-4.5 h-4.5 text-gray-400 pointer-events-none" />
-          <select 
+        </IconField>
+        <IconField icon={SlidersHorizontal}>
+          <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="w-full glass-input pl-11 pr-10 text-sm appearance-none cursor-pointer"
+            className={iconSelectClass()}
           >
-            {categories.map(cat => (
-              <option key={cat} value={cat} className="bg-[#141414] text-white">{cat}</option>
+            {categories.map((cat) => (
+              <option key={cat} value={cat}>{cat}</option>
             ))}
           </select>
-          <ChevronDown className="absolute right-4 top-4 w-4 h-4 text-gray-400 pointer-events-none" />
-        </div>
+          <ChevronDown className="input-icon input-icon-right pointer-events-none" />
+        </IconField>
       </div>
 
       {/* 3. INVENTORY TABLE DISPLAY */}
@@ -184,71 +180,59 @@ export default function Products() {
           ))}
         </div>
       ) : products.length > 0 ? (
-        <div className="glass-card rounded-2xl overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-sm">
+        <div className="glass-card rounded-xl overflow-hidden">
+          <div className="data-table-wrap max-h-[min(70vh,640px)]">
+            <table className="data-table">
               <thead>
-                <tr className="border-b border-white/5 bg-white/[0.01]">
-                  <th className="py-4 px-6 text-xs uppercase font-semibold text-secondaryText tracking-wider font-heading">SKU</th>
-                  <th className="py-4 px-6 text-xs uppercase font-semibold text-secondaryText tracking-wider font-heading">Product Name</th>
-                  <th className="py-4 px-6 text-xs uppercase font-semibold text-secondaryText tracking-wider font-heading">Category</th>
-                  <th className="py-4 px-6 text-xs uppercase font-semibold text-secondaryText tracking-wider font-heading text-right">Price</th>
-                  <th className="py-4 px-6 text-xs uppercase font-semibold text-secondaryText tracking-wider font-heading text-center">Stock Level</th>
-                  <th className="py-4 px-6 text-xs uppercase font-semibold text-secondaryText tracking-wider font-heading text-center">Actions</th>
+                <tr>
+                  <th>SKU</th>
+                  <th>Product</th>
+                  <th className="hidden sm:table-cell">Category</th>
+                  <th className="text-right">Price</th>
+                  <th className="text-center">Stock</th>
+                  <th className="text-center w-24">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody>
                 {products.map((product) => {
                   const isLowStock = product.quantity < 10;
                   return (
-                    <motion.tr 
-                      key={product.id}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      className="hover:bg-white/[0.02] transition-colors"
-                    >
-                      <td className="py-4 px-6 font-mono text-xs font-bold text-secondaryText">{product.sku}</td>
-                      <td className="py-4 px-6 font-semibold text-white">
-                        <div>
-                          <p className="font-heading">{product.name}</p>
-                          {product.description && (
-                            <p className="text-[11px] text-secondaryText max-w-[280px] truncate font-normal mt-0.5">{product.description}</p>
-                          )}
-                        </div>
+                    <motion.tr key={product.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                      <td className="font-mono text-xs font-semibold text-muted whitespace-nowrap">{product.sku}</td>
+                      <td>
+                        <p className="font-semibold font-heading text-sm text-primary">{product.name}</p>
+                        {product.description && (
+                          <p className="text-[11px] text-muted max-w-[220px] sm:max-w-[280px] truncate mt-0.5">{product.description}</p>
+                        )}
+                        <p className="text-[11px] text-muted sm:hidden mt-0.5">{product.category}</p>
                       </td>
-                      <td className="py-4 px-6 text-xs font-medium text-secondaryText">{product.category}</td>
-                      <td className="py-4 px-6 text-right font-semibold text-white font-mono">
-                        ${product.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      <td className="hidden sm:table-cell text-sm text-secondary">{product.category}</td>
+                      <td className="text-right font-mono text-sm font-semibold tabular-nums">
+                        {formatINR(product.price, { maximumFractionDigits: 0 })}
                       </td>
-                      <td className="py-4 px-6">
-                        <div className="flex flex-col items-center justify-center gap-1.5">
-                          <span className={`px-3 py-1 rounded-full text-xs font-bold font-mono ${
-                            isLowStock 
-                              ? 'text-amber-400 bg-amber-500/10 border border-amber-500/20' 
-                              : 'text-emerald-400 bg-emerald-500/10 border border-emerald-500/10'
+                      <td className="text-center">
+                        <div className="flex flex-col items-center gap-1">
+                          <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold font-mono tabular-nums ${
+                            isLowStock
+                              ? 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20'
+                              : 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/15'
                           }`}>
-                            {product.quantity} units
+                            {product.quantity}
                           </span>
                           {isLowStock && (
-                            <span className="flex items-center gap-0.5 text-[9px] text-amber-400 font-bold uppercase tracking-wider">
+                            <span className="flex items-center gap-0.5 text-[10px] text-amber-500 font-medium">
                               <AlertTriangle className="w-3 h-3" />
-                              Low Stock
+                              Low
                             </span>
                           )}
                         </div>
                       </td>
-                      <td className="py-4 px-6 text-center">
-                        <div className="flex items-center justify-center gap-3">
-                          <button 
-                            onClick={() => handleOpenEdit(product)}
-                            className="p-2 bg-white/5 border border-white/5 rounded-lg text-gray-400 hover:text-white hover:border-[#6b62f2]/30 transition-all duration-300"
-                          >
+                      <td>
+                        <div className="flex items-center justify-center gap-2">
+                          <button type="button" onClick={() => handleOpenEdit(product)} className="icon-btn" aria-label="Edit">
                             <Edit2 className="w-4 h-4" />
                           </button>
-                          <button 
-                            onClick={() => handleDelete(product.id)}
-                            className="p-2 bg-white/5 border border-white/5 rounded-lg text-gray-400 hover:text-rose-500 hover:border-rose-500/30 transition-all duration-300"
-                          >
+                          <button type="button" onClick={() => handleDelete(product.id)} className="icon-btn icon-btn--danger" aria-label="Delete">
                             <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
@@ -265,8 +249,8 @@ export default function Products() {
           <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-gray-400">
             <Package className="w-6 h-6" />
           </div>
-          <h4 className="font-bold text-white">No Products Found</h4>
-          <p className="text-secondaryText text-xs max-w-sm">No items match your search criteria. Try modifying your filters or create a new inventory product.</p>
+          <h4 className="font-bold text-primary">No Products Found</h4>
+          <p className="text-muted text-xs max-w-sm">No items match your filters. Adjust search or add a product.</p>
         </div>
       )}
 
@@ -324,7 +308,7 @@ export default function Products() {
           <div className="grid grid-cols-2 gap-4">
             {/* Price */}
             <div>
-              <label className="block text-xs font-semibold text-secondaryText uppercase tracking-wider mb-2 font-heading">Unit Price ($) *</label>
+              <label className="block text-xs font-semibold text-muted uppercase tracking-wider mb-2 font-heading">Unit Price (₹) *</label>
               <input 
                 type="number" 
                 step="0.01" 
@@ -363,7 +347,7 @@ export default function Products() {
           </div>
 
           {/* Submit */}
-          <div className="flex gap-3 justify-end pt-4 border-t border-white/5">
+          <div className="flex flex-col-reverse sm:flex-row gap-3 justify-end pt-4" style={{ borderTop: '1px solid var(--border-subtle)' }}>
             <button 
               type="button" 
               onClick={() => setIsModalOpen(false)}

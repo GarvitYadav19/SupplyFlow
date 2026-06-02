@@ -75,22 +75,15 @@ def seed_database(db: Session = Depends(get_db)):
     db.query(models.Product).delete()
     db.commit()
 
-    # 2. Add Premium Futuristic Products
+    # 2. Add Premium Futuristic Products (prices in INR)
     tech_products = [
-        # Quantum Compute Category
-        {"sku": "QPU-V8X", "name": "Vortex Quantum Core CPU", "price": 4800.0, "quantity": 12, "category": "Quantum Compute", "description": "8-Qubit superconducting processing array with integrated absolute-zero cryocooling controller."},
-        {"sku": "MEM-HYP", "name": "Hyper-Flux Quantum Register", "price": 1250.0, "quantity": 25, "category": "Quantum Compute", "description": "High coherence time quantum memory module with entangling gates buffer."},
-        
-        # Spatial Compute Category
-        {"sku": "SPS-A1", "name": "Aether Glass VR System", "price": 1850.0, "quantity": 8, "category": "Spatial Compute", "description": "Lightweight dual 8K micro-OLED ocular headset with retinal projection arrays and real-time lidar scanning."},
-        {"sku": "CAM-HOL", "name": "Holo-Matrix Spatial Camera", "price": 3100.0, "quantity": 5, "category": "Spatial Compute", "description": "16-lens optical volumetric capture array for ultra-precise environment depth map construction."},
-        
-        # Cyber-Neural
-        {"sku": "NEU-SYN", "name": "Synapse-X Brain-Machine Link", "price": 2400.0, "quantity": 4, "category": "Cyber-Neural", "description": "Non-invasive skull-band sensor harnessing high-fidelity EEG telemetry mapping neural focus vectors directly."},
-        
-        # Energy Matrix
-        {"sku": "PWR-SOL", "name": "Solaris Micro-Fusion Battery", "price": 850.0, "quantity": 30, "category": "Energy Matrix", "description": "Compact deuterium-fueled solid-state cell with safe modular output interface up to 5kW continuous power."},
-        {"sku": "CELL-LW", "name": "Lithium-Whisper Lightweight Cell", "price": 150.0, "quantity": 150, "category": "Energy Matrix", "description": "Flexible ultra-thin anode cell designed for wearable cybernetics and ambient sensor deployment."}
+        {"sku": "QPU-V8X", "name": "Vortex Quantum Core CPU", "price": 399000.0, "quantity": 12, "category": "Quantum Compute", "description": "8-Qubit superconducting processing array with integrated absolute-zero cryocooling controller."},
+        {"sku": "MEM-HYP", "name": "Hyper-Flux Quantum Register", "price": 104000.0, "quantity": 25, "category": "Quantum Compute", "description": "High coherence time quantum memory module with entangling gates buffer."},
+        {"sku": "SPS-A1", "name": "Aether Glass VR System", "price": 154000.0, "quantity": 8, "category": "Spatial Compute", "description": "Lightweight dual 8K micro-OLED ocular headset with retinal projection arrays and real-time lidar scanning."},
+        {"sku": "CAM-HOL", "name": "Holo-Matrix Spatial Camera", "price": 258000.0, "quantity": 5, "category": "Spatial Compute", "description": "16-lens optical volumetric capture array for ultra-precise environment depth map construction."},
+        {"sku": "NEU-SYN", "name": "Synapse-X Brain-Machine Link", "price": 199000.0, "quantity": 4, "category": "Cyber-Neural", "description": "Non-invasive skull-band sensor harnessing high-fidelity EEG telemetry mapping neural focus vectors directly."},
+        {"sku": "PWR-SOL", "name": "Solaris Micro-Fusion Battery", "price": 70500.0, "quantity": 30, "category": "Energy Matrix", "description": "Compact deuterium-fueled solid-state cell with safe modular output interface up to 5kW continuous power."},
+        {"sku": "CELL-LW", "name": "Lithium-Whisper Lightweight Cell", "price": 12500.0, "quantity": 150, "category": "Energy Matrix", "description": "Flexible ultra-thin anode cell designed for wearable cybernetics and ambient sensor deployment."}
     ]
     
     db_products = []
@@ -100,12 +93,12 @@ def seed_database(db: Session = Depends(get_db)):
         db_products.append(p)
     db.flush()
 
-    # 3. Add Premium Corporate Customers
+    # 3. Indian enterprise customers
     clients = [
-        {"name": "Aveline Dupont", "email": "aveline@lux-neuro.io", "phone": "+33 7 98 44 21", "address": "Quai de la Mégisserie, Paris, FR"},
-        {"name": "Markus Thorne", "email": "markus@nexus-heavy.com", "phone": "+1 415 889 001", "address": "120 Vercel Blvd, San Francisco, CA, USA"},
-        {"name": "Evelyn Kross", "email": "kross@aether-labs.tech", "phone": "+49 89 203040", "address": "Stiglmaierplatz 5, Munich, DE"},
-        {"name": "Zion Vane", "email": "zion@vortex-energy.co.uk", "phone": "+44 20 7946 09", "address": "Wapping Wall, Wapping, London, UK"}
+        {"name": "Priya Sharma", "email": "priya.sharma@techventures.in", "phone": "+91 98765 43210", "address": "5th Block, Koramangala, Bengaluru, Karnataka 560034"},
+        {"name": "Arjun Mehta", "email": "arjun@nexushardware.in", "phone": "+91 98201 44567", "address": "Bandra Kurla Complex, Mumbai, Maharashtra 400051"},
+        {"name": "Ananya Reddy", "email": "ananya@aetherlabs.in", "phone": "+91 98490 33221", "address": "HITEC City, Madhapur, Hyderabad, Telangana 500081"},
+        {"name": "Rohit Kapoor", "email": "rohit@vortexenergy.in", "phone": "+91 98108 77654", "address": "Connaught Place, New Delhi, Delhi 110001"}
     ]
     
     db_customers = []
@@ -119,64 +112,64 @@ def seed_database(db: Session = Depends(get_db)):
     # Today is June 2nd, 2026. Let's create orders spaced over the last 6 months
     today = datetime.now()
     
-    # Order 1: January 2026 (Aveline)
+    # Order 1: January 2026 (Priya)
     order1 = models.Order(
         customer_id=db_customers[0].id,
-        total_amount=13900.0,
+        total_amount=1176500.0,
         status="completed",
         created_at=today - timedelta(days=140)
     )
     db.add(order1)
     db.flush()
     db.add_all([
-        models.OrderItem(order_id=order1.id, product_id=db_products[0].id, quantity=2, price=4800.0), # QPU
-        models.OrderItem(order_id=order1.id, product_id=db_products[2].id, quantity=2, price=1850.0), # Aether Glass
-        models.OrderItem(order_id=order1.id, product_id=db_products[5].id, quantity=1, price=850.0)    # Solaris Battery
+        models.OrderItem(order_id=order1.id, product_id=db_products[0].id, quantity=2, price=399000.0),
+        models.OrderItem(order_id=order1.id, product_id=db_products[2].id, quantity=2, price=154000.0),
+        models.OrderItem(order_id=order1.id, product_id=db_products[5].id, quantity=1, price=70500.0)
     ])
     
-    # Order 2: March 2026 (Markus)
+    # Order 2: March 2026 (Arjun)
     order2 = models.Order(
         customer_id=db_customers[1].id,
-        total_amount=20900.0,
+        total_amount=1738000.0,
         status="completed",
         created_at=today - timedelta(days=80)
     )
     db.add(order2)
     db.flush()
     db.add_all([
-        models.OrderItem(order_id=order2.id, product_id=db_products[0].id, quantity=3, price=4800.0), # QPU
-        models.OrderItem(order_id=order2.id, product_id=db_products[1].id, quantity=4, price=1250.0), # Hyper Flux
-        models.OrderItem(order_id=order2.id, product_id=db_products[6].id, quantity=10, price=150.0)  # Lithium Cells
+        models.OrderItem(order_id=order2.id, product_id=db_products[0].id, quantity=3, price=399000.0),
+        models.OrderItem(order_id=order2.id, product_id=db_products[1].id, quantity=4, price=104000.0),
+        models.OrderItem(order_id=order2.id, product_id=db_products[6].id, quantity=10, price=12500.0)
     ])
 
-    # Order 3: May 2026 (Evelyn)
+    # Order 3: May 2026 (Ananya)
     order3 = models.Order(
         customer_id=db_customers[2].id,
-        total_amount=16300.0,
+        total_amount=1481000.0,
         status="completed",
         created_at=today - timedelta(days=20)
     )
     db.add(order3)
     db.flush()
     db.add_all([
-        models.OrderItem(order_id=order3.id, product_id=db_products[3].id, quantity=4, price=3100.0), # Holo Cam
-        models.OrderItem(order_id=order3.id, product_id=db_products[2].id, quantity=2, price=1850.0), # Aether Glass
-        models.OrderItem(order_id=order3.id, product_id=db_products[5].id, quantity=2, price=850.0)    # Solaris Battery
+        models.OrderItem(order_id=order3.id, product_id=db_products[3].id, quantity=4, price=258000.0),
+        models.OrderItem(order_id=order3.id, product_id=db_products[2].id, quantity=2, price=154000.0),
+        models.OrderItem(order_id=order3.id, product_id=db_products[5].id, quantity=2, price=70500.0)
     ])
     
-    # Order 4: Current Week (Zion)
+    # Order 4: Current week (Rohit)
     order4 = models.Order(
         customer_id=db_customers[3].id,
-        total_amount=13300.0,
+        total_amount=1100000.0,
         status="completed",
         created_at=today - timedelta(days=2)
     )
     db.add(order4)
     db.flush()
     db.add_all([
-        models.OrderItem(order_id=order4.id, product_id=db_products[4].id, quantity=3, price=2400.0), # Synapse Link
-        models.OrderItem(order_id=order4.id, product_id=db_products[0].id, quantity=1, price=4800.0), # QPU
-        models.OrderItem(order_id=order4.id, product_id=db_products[1].id, quantity=1, price=1250.0)  # Hyper Flux
+        models.OrderItem(order_id=order4.id, product_id=db_products[4].id, quantity=3, price=199000.0),
+        models.OrderItem(order_id=order4.id, product_id=db_products[0].id, quantity=1, price=399000.0),
+        models.OrderItem(order_id=order4.id, product_id=db_products[1].id, quantity=1, price=104000.0)
     ])
 
     db.commit()

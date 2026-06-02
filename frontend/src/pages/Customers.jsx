@@ -12,6 +12,7 @@ import {
 import toast from 'react-hot-toast';
 import { customersApi } from '../services/api';
 import ReusableModal from '../components/ReusableModal';
+import { IconField, iconInputClass } from '../components/IconField';
 
 export default function Customers() {
   const [customers, setCustomers] = useState([]);
@@ -112,8 +113,8 @@ export default function Customers() {
       {/* 1. HEADER CONTROLS */}
       <div className="flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold font-heading bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">Enterprise Client Directory</h2>
-          <p className="text-xs text-secondaryText">Manage verified buyers, profiles, and billing registries</p>
+          <h2 className="text-xl sm:text-2xl font-bold font-heading page-heading">Client Directory</h2>
+          <p className="text-xs text-muted mt-1">Manage buyers and contact profiles</p>
         </div>
         <button 
           onClick={handleOpenCreate}
@@ -125,16 +126,15 @@ export default function Customers() {
       </div>
 
       {/* 2. SEARCH BAR */}
-      <div className="relative">
-        <Search className="absolute left-4 top-3.5 w-5 h-5 text-gray-400" />
-        <input 
-          type="text" 
-          placeholder="Search customers directory by full name or active email..." 
+      <IconField icon={Search}>
+        <input
+          type="text"
+          placeholder="Search by name or email..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full glass-input pl-12 text-sm"
+          className={iconInputClass()}
         />
-      </div>
+      </IconField>
 
       {/* 3. CUSTOMER CARDS GRID */}
       {loading ? (
@@ -165,14 +165,14 @@ export default function Customers() {
                       {getInitials(customer.name)}
                     </div>
                     <div>
-                      <h3 className="font-bold text-white font-heading text-sm group-hover:text-[#6b62f2] transition-colors">{customer.name}</h3>
-                      <span className="text-[10px] text-secondaryText uppercase tracking-widest font-heading font-semibold">Client ID: #{customer.id}</span>
+                      <h3 className="font-bold text-primary font-heading text-sm group-hover:text-accent transition-colors">{customer.name}</h3>
+                      <span className="text-[10px] text-muted uppercase tracking-wider font-heading font-medium">ID #{customer.id}</span>
                     </div>
                   </div>
 
                   <button
                     onClick={() => handleDelete(customer.id)}
-                    className="p-1.5 bg-white/5 border border-white/5 rounded-lg text-gray-400 hover:text-rose-500 hover:border-rose-500/20 transition-all duration-300 opacity-0 group-hover:opacity-100"
+                    className="icon-btn icon-btn--danger opacity-0 group-hover:opacity-100 transition-opacity"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -180,19 +180,19 @@ export default function Customers() {
 
                 {/* Details Section */}
                 <div className="space-y-2 mt-4">
-                  <div className="flex items-center gap-2.5 text-xs text-secondaryText">
-                    <Mail className="w-4.5 h-4.5 text-[#6b62f2]" />
+                  <div className="flex items-center gap-2.5 text-xs text-secondary">
+                    <Mail className="w-4 h-4 text-accent shrink-0" />
                     <span className="truncate">{customer.email}</span>
                   </div>
                   {customer.phone && (
-                    <div className="flex items-center gap-2.5 text-xs text-secondaryText">
-                      <Phone className="w-4.5 h-4.5 text-[#6b62f2]" />
+                    <div className="flex items-center gap-2.5 text-xs text-secondary">
+                      <Phone className="w-4 h-4 text-accent shrink-0" />
                       <span>{customer.phone}</span>
                     </div>
                   )}
                   {customer.address && (
-                    <div className="flex items-start gap-2.5 text-xs text-secondaryText">
-                      <MapPin className="w-4.5 h-4.5 text-[#6b62f2] mt-0.5 shrink-0" />
+                    <div className="flex items-start gap-2.5 text-xs text-secondary">
+                      <MapPin className="w-4 h-4 text-accent mt-0.5 shrink-0" />
                       <span className="line-clamp-2 leading-relaxed">{customer.address}</span>
                     </div>
                   )}
@@ -206,8 +206,8 @@ export default function Customers() {
           <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-gray-400">
             <Users className="w-6 h-6" />
           </div>
-          <h4 className="font-bold text-white">Directory Empty</h4>
-          <p className="text-secondaryText text-xs max-w-sm">No clients match your directory filters. Try modifying your search or register a new customer profile.</p>
+          <h4 className="font-bold text-primary">Directory Empty</h4>
+          <p className="text-muted text-xs max-w-sm">No clients match your filters. Adjust search or add a customer.</p>
         </div>
       )}
 
@@ -223,7 +223,7 @@ export default function Customers() {
             <label className="block text-xs font-semibold text-secondaryText uppercase tracking-wider mb-2 font-heading">Full Corporate Name *</label>
             <input 
               type="text" 
-              placeholder="e.g. Aveline Dupont"
+              placeholder="e.g. Priya Sharma"
               value={formData.name}
               onChange={(e) => setFormData({...formData, name: e.target.value})}
               required
@@ -236,7 +236,7 @@ export default function Customers() {
             <label className="block text-xs font-semibold text-secondaryText uppercase tracking-wider mb-2 font-heading">Active Billing Email *</label>
             <input 
               type="email" 
-              placeholder="e.g. billing@company.io"
+              placeholder="e.g. billing@company.in"
               value={formData.email}
               onChange={(e) => setFormData({...formData, email: e.target.value})}
               required
@@ -249,7 +249,7 @@ export default function Customers() {
             <label className="block text-xs font-semibold text-secondaryText uppercase tracking-wider mb-2 font-heading">Contact Phone Number</label>
             <input 
               type="text" 
-              placeholder="e.g. +1 (415) 889-0012"
+              placeholder="e.g. +91 98765 43210"
               value={formData.phone}
               onChange={(e) => setFormData({...formData, phone: e.target.value})}
               className="w-full glass-input text-sm"
@@ -269,7 +269,7 @@ export default function Customers() {
           </div>
 
           {/* Submit */}
-          <div className="flex gap-3 justify-end pt-4 border-t border-white/5">
+          <div className="flex flex-col-reverse sm:flex-row gap-3 justify-end pt-4" style={{ borderTop: '1px solid var(--border-subtle)' }}>
             <button 
               type="button" 
               onClick={() => setIsModalOpen(false)}

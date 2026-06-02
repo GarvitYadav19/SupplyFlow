@@ -1,21 +1,21 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import React, { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  LayoutDashboard, 
-  Package, 
-  Users, 
-  ShoppingCart, 
-  Database,
+import {
+  LayoutDashboard,
+  Package,
+  Users,
+  ShoppingCart,
   Menu,
   X,
-  ChevronRight,
+  PanelLeftClose,
+  PanelLeft,
   Sparkles,
-  Wifi,
-  WifiOff
 } from 'lucide-react';
-import toast, { Toaster } from 'react-hot-toast';
-import { analyticsApi } from '../services/api';
+import { Toaster } from 'react-hot-toast';
+import SidebarNavItem from './SidebarNavItem';
+import ThemeToggle from './ThemeToggle';
+import { useTheme } from '../context/ThemeContext';
 
 const menuItems = [
   { path: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -24,281 +24,188 @@ const menuItems = [
   { path: '/orders', label: 'Orders', icon: ShoppingCart },
 ];
 
+const SIDEBAR_OPEN = 248;
+const SIDEBAR_COLLAPSED = 72;
+
 export default function Layout({ children }) {
   const [isOpen, setIsOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [isSeeding, setIsSeeding] = useState(false);
-  const [backendStatus, setBackendStatus] = useState('checking'); // checking, online, offline
   const location = useLocation();
-  const navigate = useNavigate();
+  const { theme } = useTheme();
 
-  useEffect(() => {
-    checkStatus();
-    // Poll backend status every 15 seconds
-    const interval = setInterval(checkStatus, 15000);
-    return () => clearInterval(interval);
-  }, []);
+  const activeLabel = menuItems.find((item) => item.path === location.pathname)?.label || 'SupplyFlow';
+  const sidebarWidth = isOpen ? SIDEBAR_OPEN : SIDEBAR_COLLAPSED;
 
-  const checkStatus = async () => {
-    try {
-      // Direct health check
-      const response = await fetch(import.meta.env.VITE_API_BASE_URL ? import.meta.env.VITE_API_BASE_URL.replace('/api', '') : 'http://localhost:8000');
-      if (response.ok) {
-        setBackendStatus('online');
-      } else {
-        setBackendStatus('offline');
-      }
-    } catch {
-      setBackendStatus('offline');
-    }
+  const toastStyle = {
+    background: theme === 'light' ? 'rgba(255,255,255,0.92)' : 'rgba(20,20,22,0.92)',
+    color: theme === 'light' ? '#1d1d1f' : '#fff',
+    border: `1px solid ${theme === 'light' ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)'}`,
+    backdropFilter: 'blur(12px)',
   };
-
-  const handleSeed = async () => {
-    setIsSeeding(true);
-    const loadingToast = toast.loading('Synchronizing and seeding high-tech catalog...');
-    try {
-      await analyticsApi.seedDatabase();
-      toast.success('Stunning futuristic catalog and sales history seeded!', { id: loadingToast });
-      // Force reload or re-navigate to update data
-      window.location.reload();
-    } catch (err) {
-      console.error(err);
-      toast.error('Failed to connect to backend api to seed data.', { id: loadingToast });
-    } finally {
-      setIsSeeding(false);
-    }
-  };
-
-  // Find active item label
-  const activeLabel = menuItems.find(item => item.path === location.pathname)?.label || 'SupplyFlow';
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white flex font-body relative overflow-hidden">
-      {/* Floating Ambient Glowing Orbs */}
-      <div className="ambient-glow -top-40 -left-40 animate-pulse-slow"></div>
-      <div className="ambient-glow bottom-20 right-20" style={{ background: 'radial-gradient(circle, rgba(107, 98, 242, 0.05) 0%, rgba(0, 0, 0, 0) 70%)' }}></div>
-      
-      {/* Setup Toast Notifications */}
-      <Toaster 
-        position="top-right" 
-        toastOptions={{
-          style: {
-            background: 'rgba(20, 20, 20, 0.9)',
-            color: '#fff',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
-            backdropFilter: 'blur(10px)',
-          },
-          success: {
-            iconTheme: {
-              primary: '#6b62f2',
-              secondary: '#fff',
-            },
-          },
-        }} 
+    <div className="min-h-screen flex font-body relative overflow-hidden text-primary" style={{ background: 'var(--bg-app)' }}>
+      <div className="ambient-glow -top-40 -left-40 animate-pulse-slow" />
+      <div
+        className="ambient-glow bottom-16 right-16 opacity-80"
+        style={{ background: `radial-gradient(circle, var(--ambient-2) 0%, transparent 70%)` }}
       />
 
-      {/* DESKTOP SIDEBAR */}
-      <motion.div 
-        animate={{ width: isOpen ? 260 : 76 }}
-        transition={{ duration: 0.4, cubicBezier: [0.16, 1, 0.3, 1] }}
-        className="hidden md:flex flex-col h-screen glass-panel sticky top-0 z-40 overflow-hidden shrink-0"
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          style: toastStyle,
+          success: { iconTheme: { primary: '#6b62f2', secondary: theme === 'light' ? '#fff' : '#fff' } },
+        }}
+      />
+
+      {/* Desktop sidebar */}
+      <motion.aside
+        animate={{ width: sidebarWidth }}
+        transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+        className="hidden md:flex flex-col h-screen glass-panel sticky top-0 z-40 shrink-0 overflow-hidden"
       >
-        {/* Brand Logo & Header */}
-        <div className="h-20 flex items-center justify-between px-6 border-b border-white/5">
-          <div className="flex items-center gap-3 overflow-hidden">
+        <div
+          className={`h-16 flex items-center border-b shrink-0 ${isOpen ? 'justify-between px-4' : 'justify-center px-2'}`}
+          style={{ borderColor: 'var(--border-subtle)' }}
+        >
+          <div className={`flex items-center gap-2.5 min-w-0 ${!isOpen ? 'justify-center w-full' : ''}`}>
             <div className="w-9 h-9 rounded-xl bg-accent-gradient flex items-center justify-center shadow-accent-glow shrink-0">
-              <Sparkles className="w-5 h-5 text-white" />
+              <Sparkles className="w-[18px] h-[18px] text-white" />
             </div>
             {isOpen && (
-              <motion.span 
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0 }}
-                className="font-semibold text-lg font-heading tracking-wide bg-gradient-to-r from-white via-white to-gray-400 bg-clip-text text-transparent"
+              <motion.span
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="font-semibold text-base font-heading tracking-tight page-heading truncate"
               >
                 SupplyFlow
               </motion.span>
             )}
           </div>
           {isOpen && (
-            <button 
+            <button
+              type="button"
               onClick={() => setIsOpen(false)}
-              className="text-gray-400 hover:text-white transition-colors"
+              className="p-2 rounded-lg text-muted hover:text-primary hover:bg-[var(--table-row-hover)] transition-colors"
+              aria-label="Collapse sidebar"
             >
-              <ChevronRight className="w-5 h-5 transform rotate-180" />
+              <PanelLeftClose className="w-4 h-4" />
             </button>
           )}
         </div>
 
-        {/* Sidebar Nav Links */}
-        <div className="flex-1 py-6 px-4 space-y-2 overflow-y-auto">
-          {menuItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = location.pathname === item.path;
-            return (
-              <Link key={item.path} to={item.path}>
-                <div className={`flex items-center gap-4 px-4 py-3 rounded-xl transition-all duration-300 group relative ${
-                  isActive 
-                    ? 'bg-white/5 text-white border border-white/10 shadow-lg' 
-                    : 'text-secondaryText hover:text-white hover:bg-white/[0.02] border border-transparent'
-                }`}>
-                  {/* Glowing left highlight */}
-                  {isActive && (
-                    <motion.div 
-                      layoutId="activeIndicator"
-                      className="absolute left-1 w-1.5 h-6 rounded-full bg-[#6b62f2] shadow-[0_0_10px_#6b62f2]"
-                    />
-                  )}
-                  
-                  <Icon className={`w-5 h-5 transition-transform duration-300 ${isActive ? 'text-[#6b62f2]' : 'group-hover:scale-110'}`} />
-                  {isOpen && <span className="font-medium text-sm">{item.label}</span>}
-                </div>
-              </Link>
-            );
-          })}
-        </div>
+        <nav className={`flex-1 py-4 space-y-1 overflow-y-auto overflow-x-hidden ${isOpen ? 'px-3' : 'px-2'}`}>
+          {menuItems.map((item) => (
+            <SidebarNavItem
+              key={item.path}
+              item={item}
+              isActive={location.pathname === item.path}
+              collapsed={!isOpen}
+            />
+          ))}
+        </nav>
 
-        {/* Sidebar Footer (Trigger Seed & Tech Meta) */}
-        <div className="p-4 border-t border-white/5 space-y-3">
-          {isOpen && (
-            <button 
-              onClick={handleSeed}
-              disabled={isSeeding}
-              className="w-full flex items-center justify-center gap-2 accent-button py-2.5 text-xs font-semibold"
+        <div
+          className={`shrink-0 border-t p-3 space-y-2 ${!isOpen ? 'flex flex-col items-center' : ''}`}
+          style={{ borderColor: 'var(--border-subtle)' }}
+        >
+          {!isOpen && (
+            <button
+              type="button"
+              onClick={() => setIsOpen(true)}
+              className="p-2.5 rounded-lg text-muted hover:text-primary hover:bg-[var(--table-row-hover)] transition-colors w-full flex justify-center"
+              data-tooltip="Expand sidebar"
+              aria-label="Expand sidebar"
             >
-              <Database className="w-4 h-4" />
-              {isSeeding ? 'Seeding Catalog...' : 'Seed Beautiful Data'}
+              <PanelLeft className="w-4 h-4" />
             </button>
           )}
-          <div className="flex items-center justify-center gap-2 py-1 text-xs">
-            {backendStatus === 'online' ? (
-              <>
-                <Wifi className="w-4 h-4 text-emerald-400" />
-                {isOpen && <span className="text-emerald-400 font-medium">API System Active</span>}
-              </>
-            ) : backendStatus === 'offline' ? (
-              <>
-                <WifiOff className="w-4 h-4 text-rose-500 animate-pulse" />
-                {isOpen && <span className="text-rose-500 font-semibold">API Disconnected</span>}
-              </>
-            ) : (
-              <>
-                <div className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping" />
-                {isOpen && <span className="text-amber-400">Verifying Link...</span>}
-              </>
-            )}
-          </div>
+          <ThemeToggle collapsed={!isOpen} />
         </div>
-      </motion.div>
+      </motion.aside>
 
-      {/* MOBILE NAVBAR DRAWERS */}
-      <div className="md:hidden w-full absolute top-0 left-0 right-0 z-40 h-16 flex items-center justify-between px-6 glass-panel">
-        <div className="flex items-center gap-3">
+      {/* Mobile top bar */}
+      <header
+        className="md:hidden fixed top-0 left-0 right-0 z-40 h-14 flex items-center justify-between px-4 glass-panel"
+        style={{ borderBottom: '1px solid var(--border-subtle)' }}
+      >
+        <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-lg bg-accent-gradient flex items-center justify-center shrink-0">
             <Sparkles className="w-4 h-4 text-white" />
           </div>
-          <span className="font-semibold text-md font-heading tracking-wide">SupplyFlow</span>
+          <span className="font-semibold text-sm font-heading page-heading">SupplyFlow</span>
         </div>
-        
-        <button 
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="p-2 bg-white/5 border border-white/10 rounded-lg hover:bg-white/10"
-        >
-          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
-      </div>
+        <div className="flex items-center gap-2">
+          <ThemeToggle collapsed />
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            className="p-2 rounded-lg glass-button"
+            aria-label="Open menu"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+        </div>
+      </header>
 
-      {/* MOBILE MENU OVERLAY */}
+      {/* Mobile drawer */}
       <AnimatePresence>
         {mobileOpen && (
-          <motion.div 
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="md:hidden fixed top-16 left-0 right-0 glass-panel z-30 p-6 flex flex-col gap-3"
-          >
-            {menuItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = location.pathname === item.path;
-              return (
-                <Link 
-                  key={item.path} 
-                  to={item.path}
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="mobile-drawer-backdrop md:hidden"
+              onClick={() => setMobileOpen(false)}
+            />
+            <motion.aside
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ type: 'spring', damping: 28, stiffness: 320 }}
+              className="mobile-drawer glass-panel md:hidden"
+            >
+              <div className="flex items-center justify-between mb-4 px-1">
+                <span className="text-sm font-semibold font-heading text-primary">Menu</span>
+                <button
+                  type="button"
                   onClick={() => setMobileOpen(false)}
+                  className="p-2 rounded-lg icon-btn"
+                  aria-label="Close menu"
                 >
-                  <div className={`flex items-center gap-4 px-4 py-3.5 rounded-xl ${
-                    isActive ? 'bg-white/5 border border-white/10 text-white' : 'text-secondaryText hover:text-white'
-                  }`}>
-                    <Icon className="w-5 h-5 text-[#6b62f2]" />
-                    <span className="font-medium text-sm">{item.label}</span>
-                  </div>
-                </Link>
-              );
-            })}
-            <div className="border-t border-white/5 pt-4 mt-2 space-y-4">
-              <button 
-                onClick={() => { setMobileOpen(false); handleSeed(); }}
-                disabled={isSeeding}
-                className="w-full flex items-center justify-center gap-2 accent-button py-3 text-sm font-semibold"
-              >
-                <Database className="w-4 h-4" />
-                Seeding Catalogue
-              </button>
-              <div className="flex items-center justify-center gap-2 text-xs">
-                {backendStatus === 'online' ? (
-                  <span className="text-emerald-400 flex items-center gap-1.5"><Wifi className="w-4 h-4" /> Connected</span>
-                ) : (
-                  <span className="text-rose-500 flex items-center gap-1.5"><WifiOff className="w-4 h-4" /> Disconnected</span>
-                )}
+                  <X className="w-5 h-5" />
+                </button>
               </div>
-            </div>
-          </motion.div>
+              {menuItems.map((item) => (
+                <div key={item.path} onClick={() => setMobileOpen(false)}>
+                  <SidebarNavItem
+                    item={item}
+                    isActive={location.pathname === item.path}
+                    collapsed={false}
+                  />
+                </div>
+              ))}
+            </motion.aside>
+          </>
         )}
       </AnimatePresence>
 
-      {/* MAIN CONTAINER */}
-      <div className="flex-1 flex flex-col h-screen overflow-hidden pt-16 md:pt-0 relative z-10">
-        {/* Floating Header Bar */}
-        <header className="h-20 hidden md:flex items-center justify-between px-10 border-b border-white/5 shrink-0">
+      {/* Main */}
+      <div className="flex-1 flex flex-col min-h-screen md:min-h-0 md:h-screen overflow-hidden pt-14 md:pt-0 relative z-10">
+        <header
+          className="hidden md:flex h-16 items-center px-6 lg:px-8 shrink-0"
+          style={{ borderBottom: '1px solid var(--border-subtle)' }}
+        >
           <div>
-            <h1 className="text-xl font-semibold font-heading tracking-wide bg-gradient-to-r from-white via-white to-gray-400 bg-clip-text text-transparent">
-              {activeLabel}
-            </h1>
-            <p className="text-xs text-secondaryText">Real-time SaaS Inventory Operations</p>
-          </div>
-          
-          <div className="flex items-center gap-4">
-            {/* Quick mini-seeding buttons on nav for immediate wow factor */}
-            <button 
-              onClick={handleSeed}
-              disabled={isSeeding}
-              className="glass-button px-4 py-2 text-xs font-semibold flex items-center gap-2 hover:border-[#6b62f2]/50"
-            >
-              <Database className="w-3.5 h-3.5 text-[#6b62f2]" />
-              Seed Database
-            </button>
-            <div className="px-4 py-2 rounded-xl bg-white/5 border border-white/8 flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-xs text-secondaryText font-medium">Enterprise Workspace</span>
-            </div>
+            <h1 className="text-lg font-semibold font-heading page-heading">{activeLabel}</h1>
+            <p className="text-xs text-muted mt-0.5">Inventory & order operations</p>
           </div>
         </header>
 
-        {/* PAGE CONTENT CONTAINER */}
-        <main className="flex-1 overflow-y-auto p-6 md:p-10 relative z-10">
-          {children}
-        </main>
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
-
-      {/* Collapsed side drawer toggler */}
-      {!isOpen && (
-        <button 
-          onClick={() => setIsOpen(true)}
-          className="hidden md:flex absolute bottom-6 left-6 w-10 h-10 rounded-full bg-white/5 border border-white/10 items-center justify-center text-gray-400 hover:text-white hover:border-[#6b62f2] transition-all duration-300 z-50 shadow-premium"
-        >
-          <ChevronRight className="w-5 h-5" />
-        </button>
-      )}
     </div>
   );
 }

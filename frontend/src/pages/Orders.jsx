@@ -18,6 +18,8 @@ import toast from 'react-hot-toast';
 import { ordersApi, productsApi, customersApi } from '../services/api';
 import ReusableModal from '../components/ReusableModal';
 import OrderStatusBadge from '../components/OrderStatusBadge';
+import { IconField, iconSelectClass } from '../components/IconField';
+import { formatINR } from '../utils/format';
 
 export default function Orders() {
   const [orders, setOrders] = useState([]);
@@ -172,20 +174,14 @@ export default function Orders() {
     }
   };
 
-  // Format currency
-  const formatUSD = (val) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD'
-    }).format(val);
-  };
+  const formatCurrency = (val) => formatINR(val);
 
   return (
     <div className="space-y-6">
       {/* 1. HEADER INFO */}
       <div>
-        <h2 className="text-2xl font-bold font-heading bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">Order Fulfillment Desk</h2>
-        <p className="text-xs text-secondaryText">Process client transactions, track invoice history, and review dispatches</p>
+        <h2 className="text-xl sm:text-2xl font-bold font-heading page-heading">Orders</h2>
+        <p className="text-xs text-muted mt-1">Transactions, invoices, and fulfillment</p>
       </div>
 
       {loading ? (
@@ -197,73 +193,54 @@ export default function Orders() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
           {/* 2. ORDER HISTORY LIST TABLE (LEFT) */}
           <div className="lg:col-span-2 space-y-4">
-            <div className="glass-card rounded-2xl overflow-hidden">
-              <div className="p-5 border-b border-white/5 flex items-center justify-between">
-                <h3 className="font-bold text-sm font-heading tracking-wide uppercase text-secondaryText">Transaction Ledgers</h3>
-                <span className="px-2.5 py-1 text-xs font-semibold bg-white/5 border border-white/5 rounded-full">{orders.length} Dispatches</span>
+            <div className="glass-card rounded-xl overflow-hidden">
+              <div className="px-5 py-4 flex items-center justify-between" style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                <h3 className="font-semibold text-sm font-heading text-primary">Order history</h3>
+                <span className="px-2.5 py-0.5 text-xs font-medium rounded-full text-muted" style={{ background: 'var(--bg-input)', border: '1px solid var(--border-subtle)' }}>{orders.length} total</span>
               </div>
               
               {orders.length > 0 ? (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-sm">
+                <div className="data-table-wrap max-h-[min(60vh,520px)]">
+                  <table className="data-table">
                     <thead>
-                      <tr className="border-b border-white/5 bg-white/[0.01]">
-                        <th className="py-4 px-6 text-xs uppercase font-semibold text-secondaryText tracking-wider font-heading">Invoice ID</th>
-                        <th className="py-4 px-6 text-xs uppercase font-semibold text-secondaryText tracking-wider font-heading">Corporate Client</th>
-                        <th className="py-4 px-6 text-xs uppercase font-semibold text-secondaryText tracking-wider font-heading">Timestamp</th>
-                        <th className="py-4 px-6 text-xs uppercase font-semibold text-secondaryText tracking-wider font-heading text-right">Total Amount</th>
-                        <th className="py-4 px-6 text-xs uppercase font-semibold text-secondaryText tracking-wider font-heading text-center">Status</th>
-                        <th className="py-4 px-6 text-xs uppercase font-semibold text-secondaryText tracking-wider font-heading text-center">Actions</th>
+                      <tr>
+                        <th>Invoice</th>
+                        <th>Customer</th>
+                        <th className="hidden md:table-cell">Date</th>
+                        <th className="text-right">Total</th>
+                        <th className="text-center">Status</th>
+                        <th className="text-center w-16"></th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/5">
+                    <tbody>
                       {orders.map((order) => (
-                        <tr 
-                          key={order.id} 
-                          className="hover:bg-white/[0.015] transition-all cursor-pointer group"
-                        >
-                          <td 
-                            onClick={() => handleOpenDetails(order)}
-                            className="py-4 px-6 font-mono text-xs font-bold text-[#6b62f2]"
-                          >
+                        <tr key={order.id} className="group cursor-pointer" onClick={() => handleOpenDetails(order)}>
+                          <td className="font-mono text-xs font-semibold text-accent whitespace-nowrap">
                             #SF-{(1000 + order.id).toString()}
                           </td>
-                          <td 
-                            onClick={() => handleOpenDetails(order)}
-                            className="py-4 px-6"
-                          >
-                            <div>
-                              <p className="font-semibold text-white font-heading">{order.customer_name}</p>
-                              <p className="text-[10px] text-secondaryText">{order.customer_email}</p>
-                            </div>
+                          <td>
+                            <p className="font-semibold text-sm font-heading text-primary">{order.customer_name}</p>
+                            <p className="text-[11px] text-muted truncate max-w-[140px] sm:max-w-none">{order.customer_email}</p>
+                            <p className="text-[11px] text-muted md:hidden mt-0.5">{new Date(order.created_at).toLocaleDateString()}</p>
                           </td>
-                          <td 
-                            onClick={() => handleOpenDetails(order)}
-                            className="py-4 px-6 text-xs text-secondaryText font-medium"
-                          >
-                            {new Date(order.created_at).toLocaleDateString()}
+                          <td className="hidden md:table-cell text-sm text-secondary whitespace-nowrap">
+                            {new Date(order.created_at).toLocaleDateString('en-IN')}
                           </td>
-                          <td 
-                            onClick={() => handleOpenDetails(order)}
-                            className="py-4 px-6 text-right font-semibold text-white font-mono"
-                          >
-                            {formatUSD(order.total_amount)}
+                          <td className="text-right font-mono text-sm font-semibold tabular-nums">
+                            {formatCurrency(order.total_amount)}
                           </td>
-                          <td 
-                            onClick={() => handleOpenDetails(order)}
-                            className="py-4 px-6 text-center"
-                          >
+                          <td className="text-center">
                             <OrderStatusBadge status={order.status} />
                           </td>
-                          <td className="py-4 px-6 text-center">
-                            <div className="flex items-center justify-center">
-                              <button 
-                                onClick={(e) => { e.stopPropagation(); handleDeleteOrder(order.id); }}
-                                className="p-2 bg-white/5 border border-white/5 rounded-lg text-gray-400 hover:text-rose-500 hover:border-rose-500/20 transition-all duration-300 opacity-0 group-hover:opacity-100"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
-                            </div>
+                          <td className="text-center" onClick={(e) => e.stopPropagation()}>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteOrder(order.id)}
+                              className="icon-btn icon-btn--danger opacity-0 group-hover:opacity-100 transition-opacity mx-auto"
+                              aria-label="Delete order"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
                           </td>
                         </tr>
                       ))}
@@ -275,8 +252,8 @@ export default function Orders() {
                   <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-gray-400">
                     <FileText className="w-6 h-6" />
                   </div>
-                  <h4 className="font-bold text-white">No Order History Found</h4>
-                  <p className="text-secondaryText text-xs max-w-sm">No ledger entries registered yet. Draft your first corporate shipment from the Sales Desk Terminal.</p>
+                  <h4 className="font-bold text-primary">No orders yet</h4>
+                  <p className="text-muted text-xs max-w-sm">Create your first order using the form on the right.</p>
                 </div>
               )}
             </div>
@@ -291,27 +268,26 @@ export default function Orders() {
               <div>
                 <div className="flex items-center gap-2 mb-6">
                   <ShoppingCart className="w-5 h-5 text-[#6b62f2]" />
-                  <h3 className="font-bold text-md font-heading text-white">Sales Desk Terminal</h3>
+                  <h3 className="font-bold text-sm font-heading text-primary">New order</h3>
                 </div>
 
                 <form onSubmit={handleSubmitOrder} className="space-y-5">
                   {/* Select Corporate Client */}
                   <div>
-                    <label className="block text-xs font-semibold text-secondaryText uppercase tracking-wider mb-2 font-heading">Corporate Buyer *</label>
+                    <label className="block text-xs font-semibold text-muted uppercase tracking-wider mb-2 font-heading">Customer *</label>
                     {customers.length > 0 ? (
-                      <div className="relative">
-                        <User className="absolute left-4 top-3.5 w-4.5 h-4.5 text-gray-400 pointer-events-none" />
-                        <select 
+                      <IconField icon={User}>
+                        <select
                           value={selectedCustomerId}
                           onChange={(e) => setSelectedCustomerId(e.target.value)}
                           required
-                          className="w-full glass-input pl-11 pr-10 text-sm appearance-none cursor-pointer"
+                          className={iconSelectClass()}
                         >
-                          {customers.map(c => (
-                            <option key={c.id} value={c.id} className="bg-[#141414] text-white">{c.name} ({c.email})</option>
+                          {customers.map((c) => (
+                            <option key={c.id} value={c.id}>{c.name} ({c.email})</option>
                           ))}
                         </select>
-                      </div>
+                      </IconField>
                     ) : (
                       <div className="text-xs text-rose-400 font-semibold p-3 rounded-lg bg-rose-500/5 border border-rose-500/10">
                         No customers found! Please register a client before drafting.
@@ -351,7 +327,7 @@ export default function Orders() {
                                 <option value="" className="bg-[#141414] text-gray-500">Select Product...</option>
                                 {products.map(p => (
                                   <option key={p.id} value={p.id} disabled={p.quantity === 0} className="bg-[#141414] text-white">
-                                    {p.name} (${p.price} | {p.quantity} left)
+                                    {p.name} ({formatINR(p.price, { maximumFractionDigits: 0 })} | {p.quantity} left)
                                   </option>
                                 ))}
                               </select>
@@ -377,7 +353,7 @@ export default function Orders() {
                               type="button"
                               onClick={() => handleRemoveItemRow(idx)}
                               disabled={orderItems.length === 1}
-                              className="p-2 bg-white/5 border border-white/5 rounded-lg text-gray-400 hover:text-rose-500 disabled:opacity-30 disabled:hover:text-gray-400"
+                              className="icon-btn icon-btn--danger shrink-0 disabled:opacity-30"
                             >
                               <MinusCircle className="w-4.5 h-4.5" />
                             </button>
@@ -388,14 +364,14 @@ export default function Orders() {
                   </div>
 
                   {/* Summary calculations */}
-                  <div className="p-4 rounded-xl bg-white/[0.015] border border-white/5 space-y-2 mt-4 shrink-0">
-                    <div className="flex justify-between text-xs text-secondaryText">
-                      <span>Line Items Count</span>
-                      <span className="font-semibold text-white">{orderItems.length} items</span>
+                  <div className="p-4 rounded-xl space-y-2 mt-4 shrink-0" style={{ background: 'var(--bg-input)', border: '1px solid var(--border-subtle)' }}>
+                    <div className="flex justify-between text-xs text-muted">
+                      <span>Line items</span>
+                      <span className="font-semibold text-primary">{orderItems.length}</span>
                     </div>
-                    <div className="flex justify-between text-sm font-bold border-t border-white/5 pt-2">
-                      <span className="text-white">Estimated Total</span>
-                      <span className="text-[#6b62f2] font-mono text-base">{formatUSD(calculateTotal())}</span>
+                    <div className="flex justify-between text-sm font-bold pt-2" style={{ borderTop: '1px solid var(--border-subtle)' }}>
+                      <span className="text-primary">Total</span>
+                      <span className="text-accent font-mono">{formatCurrency(calculateTotal())}</span>
                     </div>
                   </div>
 
@@ -425,41 +401,41 @@ export default function Orders() {
         {selectedOrder && (
           <div className="space-y-6">
             {/* Upper invoice metadata */}
-            <div className="grid grid-cols-2 gap-6 p-5 rounded-2xl bg-white/[0.015] border border-white/5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl" style={{ background: 'var(--bg-input)', border: '1px solid var(--border-subtle)' }}>
               <div>
-                <span className="text-[10px] text-secondaryText uppercase tracking-widest font-heading font-bold">Billing Corporate</span>
-                <h4 className="font-bold text-white font-heading text-sm mt-1">{selectedOrder.customer_name}</h4>
-                <p className="text-xs text-secondaryText mt-0.5">{selectedOrder.customer_email}</p>
+                <span className="text-[10px] text-muted uppercase tracking-widest font-heading font-bold">Customer</span>
+                <h4 className="font-bold text-primary font-heading text-sm mt-1">{selectedOrder.customer_name}</h4>
+                <p className="text-xs text-muted mt-0.5">{selectedOrder.customer_email}</p>
               </div>
-              <div className="text-right">
-                <span className="text-[10px] text-secondaryText uppercase tracking-widest font-heading font-bold">Ledger Log</span>
-                <p className="font-mono text-sm font-bold text-[#6b62f2] mt-1">#SF-{(1000 + selectedOrder.id).toString()}</p>
-                <p className="text-[10px] text-secondaryText mt-0.5">{new Date(selectedOrder.created_at).toLocaleString()}</p>
+              <div className="text-right sm:text-right">
+                <span className="text-[10px] text-muted uppercase tracking-widest font-heading font-bold">Invoice</span>
+                <p className="font-mono text-sm font-bold text-accent mt-1">#SF-{(1000 + selectedOrder.id).toString()}</p>
+                <p className="text-[10px] text-muted mt-0.5">{new Date(selectedOrder.created_at).toLocaleString('en-IN')}</p>
               </div>
             </div>
 
             {/* Line items checklist */}
             <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-secondaryText mb-3 font-heading">Shipment Log Items</h4>
-              <div className="glass-card rounded-xl overflow-hidden">
-                <table className="w-full text-left text-xs">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-muted mb-3 font-heading">Line items</h4>
+              <div className="data-table-wrap rounded-xl overflow-hidden" style={{ border: '1px solid var(--border-subtle)' }}>
+                <table className="data-table text-xs">
                   <thead>
-                    <tr className="border-b border-white/5 bg-white/[0.01]">
-                      <th className="py-3 px-4 font-semibold text-secondaryText">SKU</th>
-                      <th className="py-3 px-4 font-semibold text-secondaryText">Product Description</th>
-                      <th className="py-3 px-4 font-semibold text-secondaryText text-center">Quantity</th>
-                      <th className="py-3 px-4 font-semibold text-secondaryText text-right">Unit Price</th>
-                      <th className="py-3 px-4 font-semibold text-secondaryText text-right">Subtotal</th>
+                    <tr>
+                      <th>SKU</th>
+                      <th>Product</th>
+                      <th className="text-center">Qty</th>
+                      <th className="text-right">Unit</th>
+                      <th className="text-right">Subtotal</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/5 font-mono">
+                  <tbody>
                     {selectedOrder.items.map((item) => (
-                      <tr key={item.id} className="hover:bg-white/[0.01] transition-colors">
-                        <td className="py-3 px-4 text-secondaryText font-bold">{item.product_sku || 'DELETED'}</td>
-                        <td className="py-3 px-4 font-sans text-white font-medium">{item.product_name || 'Deleted Product Record'}</td>
-                        <td className="py-3 px-4 text-center text-white">{item.quantity}</td>
-                        <td className="py-3 px-4 text-right text-secondaryText">{formatUSD(item.price)}</td>
-                        <td className="py-3 px-4 text-right text-white font-bold">{formatUSD(item.price * item.quantity)}</td>
+                      <tr key={item.id}>
+                        <td className="font-mono text-muted font-semibold">{item.product_sku || '—'}</td>
+                        <td className="font-medium text-primary">{item.product_name || 'Removed'}</td>
+                        <td className="text-center tabular-nums">{item.quantity}</td>
+                        <td className="text-right text-muted tabular-nums">{formatCurrency(item.price)}</td>
+                        <td className="text-right font-semibold tabular-nums">{formatCurrency(item.price * item.quantity)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -468,14 +444,14 @@ export default function Orders() {
             </div>
 
             {/* Total invoice details */}
-            <div className="flex justify-between items-center pt-4 border-t border-white/5">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pt-4" style={{ borderTop: '1px solid var(--border-subtle)' }}>
               <div>
-                <span className="block text-[10px] text-secondaryText uppercase tracking-widest font-heading font-semibold">Ledger Status</span>
+                <span className="block text-[10px] text-muted uppercase tracking-widest font-heading font-semibold">Status</span>
                 <OrderStatusBadge status={selectedOrder.status} />
               </div>
               <div className="text-right">
-                <span className="block text-[10px] text-secondaryText uppercase tracking-widest font-heading font-semibold">Final Invoiced Total</span>
-                <span className="text-lg font-bold font-mono text-[#6b62f2]">{formatUSD(selectedOrder.total_amount)}</span>
+                <span className="block text-[10px] text-muted uppercase tracking-widest font-heading font-semibold">Total</span>
+                <span className="text-lg font-bold font-mono text-accent">{formatCurrency(selectedOrder.total_amount)}</span>
               </div>
             </div>
           </div>

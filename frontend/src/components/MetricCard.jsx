@@ -22,17 +22,17 @@ export default function MetricCard({
 
       <div className="flex justify-between items-start relative z-10">
         <div>
-          <p className="text-xs font-semibold text-secondaryText uppercase tracking-wider font-heading">{title}</p>
+          <p className="text-xs font-semibold text-muted uppercase tracking-wider font-heading">{title}</p>
           {isLoading ? (
-            <div className="h-8 w-24 bg-white/5 animate-pulse rounded-lg mt-2"></div>
+            <div className="h-8 w-24 animate-pulse rounded-lg mt-2" style={{ background: 'var(--bg-input)' }}></div>
           ) : (
-            <h3 className="text-2xl font-bold font-heading tracking-tight mt-1 bg-gradient-to-r from-white via-white to-gray-300 bg-clip-text text-transparent">
+            <h3 className="text-2xl font-bold font-heading tracking-tight mt-1 page-heading">
               {value}
             </h3>
           )}
         </div>
-        <div className="p-3 bg-white/5 border border-white/5 rounded-xl group-hover:border-[#6b62f2]/20 group-hover:bg-[#6b62f2]/5 transition-all duration-300">
-          <Icon className="w-5 h-5 text-[#6b62f2] group-hover:scale-110 transition-transform duration-300" />
+        <div className="p-2.5 rounded-xl transition-all duration-300" style={{ background: 'var(--accent-soft)', border: '1px solid var(--border-subtle)' }}>
+          <Icon className="w-5 h-5 text-accent group-hover:scale-110 transition-transform duration-300" />
         </div>
       </div>
 
@@ -47,7 +47,7 @@ export default function MetricCard({
             {trend}
           </span>
         )}
-        <span className="text-xs text-secondaryText font-medium">{description}</span>
+        <span className="text-xs text-muted font-medium">{description}</span>
       </div>
     </motion.div>
   );

@@ -281,12 +281,12 @@ class AnalyticsService:
         # If database has no sales, prefill realistic premium growth trends to make UI look amazing on initial run
         if total_orders == 0:
             trends = [
-                schemas.RevenueTrendItem(name="Jan 2026", revenue=18500.0),
-                schemas.RevenueTrendItem(name="Feb 2026", revenue=22400.0),
-                schemas.RevenueTrendItem(name="Mar 2026", revenue=31000.0),
-                schemas.RevenueTrendItem(name="Apr 2026", revenue=28000.0),
-                schemas.RevenueTrendItem(name="May 2026", revenue=45000.0),
-                schemas.RevenueTrendItem(name="Jun 2026", revenue=52400.0)
+                schemas.RevenueTrendItem(name="Jan 2026", revenue=1850000.0),
+                schemas.RevenueTrendItem(name="Feb 2026", revenue=2240000.0),
+                schemas.RevenueTrendItem(name="Mar 2026", revenue=3100000.0),
+                schemas.RevenueTrendItem(name="Apr 2026", revenue=2800000.0),
+                schemas.RevenueTrendItem(name="May 2026", revenue=4500000.0),
+                schemas.RevenueTrendItem(name="Jun 2026", revenue=5240000.0)
             ]
             
         return schemas.DashboardStats(

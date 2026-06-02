@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 
 export default function ReusableModal({ isOpen, onClose, title, children, maxWidth = 'max-w-lg' }) {
-  // Listen for Escape key to close modal
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
@@ -14,51 +13,54 @@ export default function ReusableModal({ isOpen, onClose, title, children, maxWid
     }
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = '';
     };
   }, [isOpen, onClose]);
 
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
-          {/* Backdrop Layer */}
+        <>
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+            className="modal-backdrop z-[60]"
+            aria-hidden
           />
-
-          {/* Modal Content Drawer */}
+        <div className="fixed inset-0 z-[61] flex items-end sm:items-center justify-center p-0 sm:p-4 pointer-events-none">
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 10 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 10 }}
-            transition={{ type: "spring", duration: 0.5, bounce: 0.15 }}
-            className={`w-full ${maxWidth} glass-card p-6 md:p-8 rounded-2xl relative z-10 overflow-hidden max-h-[90vh] flex flex-col`}
+            pointerEvents="auto"
+            initial={{ opacity: 0, y: 24, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 16, scale: 0.98 }}
+            transition={{ type: 'spring', duration: 0.45, bounce: 0.12 }}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-title"
+            onClick={(e) => e.stopPropagation()}
+            className={`w-full ${maxWidth} max-w-[100vw] modal-panel rounded-t-2xl sm:rounded-2xl relative max-h-[92vh] sm:max-h-[88vh] flex flex-col mx-0 sm:mx-auto pointer-events-auto`}
           >
-            {/* Ambient subtle light blur */}
-            <div className="absolute -top-20 -left-20 w-48 h-48 rounded-full bg-[#6b62f2]/10 filter blur-2xl pointer-events-none"></div>
+            <div className="absolute -top-24 -right-24 w-48 h-48 rounded-full opacity-60 pointer-events-none" style={{ background: 'var(--ambient-1)', filter: 'blur(40px)' }} />
 
-            {/* Header */}
-            <div className="flex justify-between items-center pb-4 border-b border-white/5 relative z-10 shrink-0">
-              <h2 className="text-xl font-bold font-heading text-white">{title}</h2>
-              <button
-                onClick={onClose}
-                className="p-1.5 rounded-lg bg-white/5 border border-white/5 text-gray-400 hover:text-white hover:border-[#6b62f2]/30 transition-colors"
-              >
+            <div
+              className="flex justify-between items-center px-5 sm:px-6 py-4 shrink-0"
+              style={{ borderBottom: '1px solid var(--border-subtle)' }}
+            >
+              <h2 id="modal-title" className="text-lg font-bold font-heading text-primary pr-4">
+                {title}
+              </h2>
+              <button type="button" onClick={onClose} className="icon-btn shrink-0" aria-label="Close">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* Scrollable Body */}
-            <div className="flex-1 overflow-y-auto pr-1 py-4 relative z-10 scrollbar-thin">
-              {children}
-            </div>
+            <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-5">{children}</div>
           </motion.div>
         </div>
+        </>
       )}
     </AnimatePresence>
   );

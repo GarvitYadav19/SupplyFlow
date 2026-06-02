@@ -12,7 +12,7 @@ export default function OrderStatusBadge({ status }) {
 
   return (
     <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold tracking-wider font-heading capitalize ${statusStyles[lowerStatus] || statusStyles.pending}`}>
-      <span className="w-1.5 h-1.5 rounded-full bg-current mr-1.5 animate-pulse" />
+      <span className="w-1.5 h-1.5 rounded-full bg-current mr-1.5 opacity-80" />
       {label}
     </span>
   );
