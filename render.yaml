@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: supplyflow-api
+    runtime: docker
+    dockerfilePath: Dockerfile
+    dockerContext: ./backend
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: PORT
+        value: "8000"
