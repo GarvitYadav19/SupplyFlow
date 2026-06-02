@@ -133,14 +133,14 @@ export default function Products() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-xl sm:text-2xl font-bold font-heading page-heading">Warehouse Inventory</h2>
+      <div className="page-actions">
+        <div className="min-w-0">
+          <h2 className="text-lg sm:text-xl md:text-2xl font-bold font-heading page-heading">Warehouse Inventory</h2>
           <p className="text-xs text-muted mt-1">Manage catalog, prices, and stock levels</p>
         </div>
         <button 
           onClick={handleOpenCreate}
-          className="accent-button px-5 py-3 text-sm font-semibold flex items-center justify-center gap-2 hover:scale-[1.01]"
+          className="accent-button px-5 py-3 text-sm font-semibold flex items-center justify-center gap-2 shrink-0"
         >
           <Plus className="w-4.5 h-4.5" />
           Add Product
@@ -180,7 +180,45 @@ export default function Products() {
           ))}
         </div>
       ) : products.length > 0 ? (
-        <div className="glass-card rounded-xl overflow-hidden">
+        <>
+        {/* Mobile card list */}
+        <div className="mobile-card-list md:hidden">
+          {products.map((product) => {
+            const isLowStock = product.quantity < 10;
+            return (
+              <div key={product.id} className="mobile-data-card">
+                <div className="flex justify-between items-start gap-3">
+                  <div className="min-w-0 flex-1">
+                    <span className="text-[10px] font-mono font-bold text-muted uppercase">{product.sku}</span>
+                    <p className="font-semibold text-sm font-heading text-primary mt-0.5">{product.name}</p>
+                    <p className="text-xs text-muted mt-0.5">{product.category}</p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className="font-mono text-sm font-semibold text-primary">{formatINR(product.price, { maximumFractionDigits: 0 })}</p>
+                    <span className={`inline-block mt-1 px-2 py-0.5 rounded-full text-xs font-semibold ${
+                      isLowStock
+                        ? 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20'
+                        : 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/15'
+                    }`}>
+                      {product.quantity} in stock
+                    </span>
+                  </div>
+                </div>
+                <div className="flex gap-2 mt-3 pt-3" style={{ borderTop: '1px solid var(--border-subtle)' }}>
+                  <button type="button" onClick={() => handleOpenEdit(product)} className="glass-button flex-1 py-2.5 text-xs font-semibold">
+                    Edit
+                  </button>
+                  <button type="button" onClick={() => handleDelete(product.id)} className="glass-button flex-1 py-2.5 text-xs font-semibold text-rose-500">
+                    Delete
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Desktop table */}
+        <div className="glass-card rounded-xl overflow-hidden table-desktop">
           <div className="data-table-wrap max-h-[min(70vh,640px)]">
             <table className="data-table">
               <thead>
@@ -244,6 +282,7 @@ export default function Products() {
             </table>
           </div>
         </div>
+        </>
       ) : (
         <div className="glass-card p-12 text-center rounded-2xl flex flex-col items-center justify-center space-y-3">
           <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-gray-400">

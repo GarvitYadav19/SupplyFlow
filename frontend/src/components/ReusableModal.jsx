@@ -41,23 +41,24 @@ export default function ReusableModal({ isOpen, onClose, title, children, maxWid
             aria-modal="true"
             aria-labelledby="modal-title"
             onClick={(e) => e.stopPropagation()}
-            className={`w-full ${maxWidth} max-w-[100vw] modal-panel rounded-t-2xl sm:rounded-2xl relative max-h-[92vh] sm:max-h-[88vh] flex flex-col mx-0 sm:mx-auto pointer-events-auto`}
+            className={`w-full ${maxWidth} max-w-[100vw] modal-panel rounded-t-2xl sm:rounded-2xl relative max-h-[92dvh] sm:max-h-[88vh] flex flex-col mx-0 sm:mx-auto pointer-events-auto`}
           >
+            <div className="modal-mobile-handle sm:hidden" aria-hidden />
             <div className="absolute -top-24 -right-24 w-48 h-48 rounded-full opacity-60 pointer-events-none" style={{ background: 'var(--ambient-1)', filter: 'blur(40px)' }} />
 
             <div
-              className="flex justify-between items-center px-5 sm:px-6 py-4 shrink-0"
+              className="flex justify-between items-start sm:items-center gap-3 px-4 sm:px-6 py-4 shrink-0"
               style={{ borderBottom: '1px solid var(--border-subtle)' }}
             >
-              <h2 id="modal-title" className="text-lg font-bold font-heading text-primary pr-4">
+              <h2 id="modal-title" className="text-base sm:text-lg font-bold font-heading text-primary min-w-0 leading-snug">
                 {title}
               </h2>
-              <button type="button" onClick={onClose} className="icon-btn shrink-0" aria-label="Close">
+              <button type="button" onClick={onClose} className="icon-btn shrink-0 touch-target" aria-label="Close">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-5">{children}</div>
+            <div className="flex-1 overflow-y-auto overflow-x-hidden px-4 sm:px-6 py-4 sm:py-5">{children}</div>
           </motion.div>
         </div>
         </>

@@ -200,7 +200,38 @@ export default function Orders() {
               </div>
               
               {orders.length > 0 ? (
-                <div className="data-table-wrap max-h-[min(60vh,520px)]">
+                <>
+                {/* Mobile order cards */}
+                <div className="mobile-card-list md:hidden">
+                  {orders.map((order) => (
+                    <div
+                      key={order.id}
+                      className="mobile-data-card cursor-pointer"
+                      onClick={() => handleOpenDetails(order)}
+                    >
+                      <div className="flex justify-between items-start gap-2">
+                        <div className="min-w-0">
+                          <span className="font-mono text-xs font-semibold text-accent">#SF-{(1000 + order.id).toString()}</span>
+                          <p className="font-semibold text-sm text-primary mt-0.5 truncate">{order.customer_name}</p>
+                          <p className="text-[11px] text-muted">{new Date(order.created_at).toLocaleDateString('en-IN')}</p>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <p className="font-mono text-sm font-semibold">{formatCurrency(order.total_amount)}</p>
+                          <div className="mt-1"><OrderStatusBadge status={order.status} /></div>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); handleDeleteOrder(order.id); }}
+                        className="mt-3 w-full glass-button py-2.5 text-xs font-semibold text-rose-500"
+                      >
+                        Cancel order
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="table-desktop data-table-wrap max-h-[min(60vh,520px)]">
                   <table className="data-table">
                     <thead>
                       <tr>
@@ -236,7 +267,7 @@ export default function Orders() {
                             <button
                               type="button"
                               onClick={() => handleDeleteOrder(order.id)}
-                              className="icon-btn icon-btn--danger opacity-0 group-hover:opacity-100 transition-opacity mx-auto"
+                              className="icon-btn icon-btn--danger md:opacity-0 md:group-hover:opacity-100 transition-opacity mx-auto"
                               aria-label="Delete order"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -247,6 +278,7 @@ export default function Orders() {
                     </tbody>
                   </table>
                 </div>
+                </>
               ) : (
                 <div className="p-12 text-center flex flex-col items-center justify-center space-y-3">
                   <div className="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-gray-400">
@@ -315,14 +347,14 @@ export default function Orders() {
                         const isStockInsufficient = product && product.quantity < item.quantity;
                         
                         return (
-                          <div key={idx} className="flex gap-2 items-center">
+                          <div key={idx} className="order-line-item">
                             {/* Product Selector */}
-                            <div className="flex-1">
+                            <div className="flex-1 w-full min-w-0">
                               <select 
                                 value={item.product_id}
                                 onChange={(e) => handleItemChange(idx, 'product_id', e.target.value)}
                                 required
-                                className="w-full glass-input text-xs appearance-none py-2 px-3"
+                                className="w-full glass-input text-xs appearance-none py-2.5 px-3 min-h-[44px]"
                               >
                                 <option value="" className="bg-[#141414] text-gray-500">Select Product...</option>
                                 {products.map(p => (
@@ -333,30 +365,33 @@ export default function Orders() {
                               </select>
                             </div>
 
-                            {/* Quantity */}
-                            <div className="w-20">
-                              <input 
-                                type="number" 
-                                placeholder="Qty"
-                                min="1"
-                                value={item.quantity}
-                                onChange={(e) => handleItemChange(idx, 'quantity', parseInt(e.target.value) || 1)}
-                                required
-                                className={`w-full glass-input text-xs text-center py-2 px-1 font-mono ${
-                                  isStockInsufficient ? 'border-rose-500/50 bg-rose-500/5 text-rose-400' : ''
-                                }`}
-                              />
-                            </div>
+                            <div className="order-line-item__qty-row">
+                              {/* Quantity */}
+                              <div className="w-full sm:w-20">
+                                <input 
+                                  type="number" 
+                                  placeholder="Qty"
+                                  min="1"
+                                  value={item.quantity}
+                                  onChange={(e) => handleItemChange(idx, 'quantity', parseInt(e.target.value) || 1)}
+                                  required
+                                  className={`w-full glass-input text-xs text-center py-2.5 px-2 font-mono min-h-[44px] ${
+                                    isStockInsufficient ? 'border-rose-500/50 bg-rose-500/5 text-rose-400' : ''
+                                  }`}
+                                />
+                              </div>
 
-                            {/* Trash Delete */}
-                            <button
-                              type="button"
-                              onClick={() => handleRemoveItemRow(idx)}
-                              disabled={orderItems.length === 1}
-                              className="icon-btn icon-btn--danger shrink-0 disabled:opacity-30"
-                            >
-                              <MinusCircle className="w-4.5 h-4.5" />
-                            </button>
+                              {/* Remove row */}
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveItemRow(idx)}
+                                disabled={orderItems.length === 1}
+                                className="icon-btn icon-btn--danger shrink-0 disabled:opacity-30"
+                                aria-label="Remove line item"
+                              >
+                                <MinusCircle className="w-4.5 h-4.5" />
+                              </button>
+                            </div>
                           </div>
                         );
                       })}

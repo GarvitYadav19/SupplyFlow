@@ -111,14 +111,14 @@ export default function Customers() {
   return (
     <div className="space-y-6">
       {/* 1. HEADER CONTROLS */}
-      <div className="flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-xl sm:text-2xl font-bold font-heading page-heading">Client Directory</h2>
+      <div className="page-actions">
+        <div className="min-w-0">
+          <h2 className="text-lg sm:text-xl md:text-2xl font-bold font-heading page-heading">Client Directory</h2>
           <p className="text-xs text-muted mt-1">Manage buyers and contact profiles</p>
         </div>
         <button 
           onClick={handleOpenCreate}
-          className="accent-button px-5 py-3 text-sm font-semibold flex items-center justify-center gap-2 hover:scale-[1.01]"
+          className="accent-button px-5 py-3 text-sm font-semibold flex items-center justify-center gap-2 shrink-0"
         >
           <Plus className="w-4.5 h-4.5" />
           Add Customer
@@ -148,14 +148,14 @@ export default function Customers() {
           variants={containerVariants}
           initial="hidden"
           animate="show"
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"
         >
           {customers.map((customer) => (
             <motion.div
               key={customer.id}
               variants={itemVariants}
               whileHover={{ y: -3 }}
-              className="glass-card p-6 rounded-2xl relative overflow-hidden flex flex-col justify-between group min-h-[200px]"
+              className="glass-card p-6 rounded-2xl relative overflow-hidden flex flex-col justify-between group min-h-[200px] min-w-0"
             >
               <div>
                 {/* Header & Avatar */}
@@ -172,7 +172,8 @@ export default function Customers() {
 
                   <button
                     onClick={() => handleDelete(customer.id)}
-                    className="icon-btn icon-btn--danger opacity-0 group-hover:opacity-100 transition-opacity"
+                    className="icon-btn icon-btn--danger md:opacity-0 md:group-hover:opacity-100 transition-opacity shrink-0"
+                    aria-label="Delete customer"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

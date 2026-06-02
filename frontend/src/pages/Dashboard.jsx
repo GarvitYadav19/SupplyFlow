@@ -155,10 +155,10 @@ export default function Dashboard() {
       variants={containerVariants}
       initial="hidden"
       animate="show"
-      className="space-y-6"
+      className="space-y-5 sm:space-y-6"
     >
       {/* 1. METRICS GRID */}
-      <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <motion.div variants={itemVariants} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
         <MetricCard 
           title="Total Revenue" 
           value={formatCurrency(stats.total_revenue)} 
@@ -192,22 +192,22 @@ export default function Dashboard() {
       </motion.div>
 
       {/* 2. CHARTS SECTION */}
-      <motion.div variants={itemVariants} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <motion.div variants={itemVariants} className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         {/* Revenue Area Chart */}
-        <div className="lg:col-span-2 glass-card p-6 rounded-2xl flex flex-col justify-between min-h-[380px]">
-          <div className="flex justify-between items-center mb-6">
+        <div className="lg:col-span-2 glass-card p-6 rounded-2xl flex flex-col min-h-0 md:min-h-[320px] lg:min-h-[380px]">
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4 sm:mb-6">
             <div>
-              <h3 className="text-md font-bold font-heading text-primary">Revenue Trajectory</h3>
+              <h3 className="text-sm sm:text-md font-bold font-heading text-primary">Revenue Trajectory</h3>
               <p className="text-xs text-muted">Monthly revenue</p>
             </div>
-            <div className="flex items-center gap-1.5 text-xs text-emerald-400 font-semibold px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20">
+            <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-emerald-400 font-semibold px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 w-fit shrink-0">
               <TrendingUp className="w-3.5 h-3.5" />
               Sustained Growth
             </div>
           </div>
-          <div className="flex-1 w-full h-[250px]">
+          <div className="chart-container flex-1 w-full min-h-[200px]">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={stats.revenue_trends} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+              <AreaChart data={stats.revenue_trends} margin={{ top: 10, right: 8, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#6b62f2" stopOpacity={0.4}/>
@@ -238,13 +238,13 @@ export default function Dashboard() {
         </div>
 
         {/* Category Pie Chart */}
-        <div className="glass-card p-6 rounded-2xl flex flex-col justify-between min-h-[380px]">
+        <div className="glass-card p-6 rounded-2xl flex flex-col min-h-0 md:min-h-[320px] lg:min-h-[380px]">
           <div>
-            <h3 className="text-md font-bold font-heading text-primary">Inventory Distribution</h3>
+            <h3 className="text-sm sm:text-md font-bold font-heading text-primary">Inventory Distribution</h3>
             <p className="text-xs text-muted">Products by category</p>
           </div>
           
-          <div className="flex-1 flex items-center justify-center h-[200px] my-4">
+          <div className="chart-container flex items-center justify-center my-3 sm:my-4">
             {stats.category_shares.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -252,8 +252,8 @@ export default function Dashboard() {
                     data={stats.category_shares}
                     cx="50%"
                     cy="50%"
-                    innerRadius={60}
-                    outerRadius={80}
+                    innerRadius="55%"
+                    outerRadius="78%"
                     paddingAngle={4}
                     dataKey="value"
                   >
@@ -284,10 +284,10 @@ export default function Dashboard() {
       </motion.div>
 
       {/* 3. ALERTS & RECENT SECTION */}
-      <motion.div variants={itemVariants} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <motion.div variants={itemVariants} className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         {/* Low Stock Alerts (Requires stock < 10) */}
-        <div className="glass-card p-6 rounded-2xl lg:col-span-2 flex flex-col justify-between">
-          <div className="flex justify-between items-center mb-6">
+        <div className="glass-card p-6 rounded-2xl lg:col-span-2 flex flex-col">
+          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4 sm:mb-6">
             <div className="flex items-center gap-2">
               <AlertTriangle className="w-5 h-5 text-amber-400" />
               <div>

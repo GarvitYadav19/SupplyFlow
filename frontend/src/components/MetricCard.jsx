@@ -15,18 +15,18 @@ export default function MetricCard({
     <motion.div
       whileHover={{ y: -4 }}
       transition={{ duration: 0.3, cubicBezier: [0.16, 1, 0.3, 1] }}
-      className="glass-card p-6 rounded-2xl relative overflow-hidden group"
+      className="glass-card p-6 rounded-2xl relative overflow-hidden group min-w-0"
     >
       {/* Background radial soft light glow on card focus */}
       <div className="absolute -top-10 -right-10 w-24 h-24 rounded-full bg-[#6b62f2]/5 filter blur-xl group-hover:bg-[#6b62f2]/10 transition-all duration-500"></div>
 
-      <div className="flex justify-between items-start relative z-10">
-        <div>
+      <div className="flex justify-between items-start gap-3 relative z-10">
+        <div className="min-w-0 flex-1">
           <p className="text-xs font-semibold text-muted uppercase tracking-wider font-heading">{title}</p>
           {isLoading ? (
             <div className="h-8 w-24 animate-pulse rounded-lg mt-2" style={{ background: 'var(--bg-input)' }}></div>
           ) : (
-            <h3 className="text-2xl font-bold font-heading tracking-tight mt-1 page-heading">
+            <h3 className="text-xl sm:text-2xl font-bold font-heading tracking-tight mt-1 page-heading truncate">
               {value}
             </h3>
           )}
